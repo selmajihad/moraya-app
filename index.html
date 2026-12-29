@@ -79,7 +79,7 @@ let chat=[],lang=2,plan=null;
 const $=s=>document.querySelector(s);
 const has=k=>favs.includes(k);
 const star=k=>`<button data-fav="${k}" aria-pressed="${has(k)}">${has(k)?'★ Saved':'☆ Save'}</button>`;
-const price=p?`<div class="price"><b>${p.v} MAD</b>. ${p.t}<br>Source: <a href="${p.s.u}" target="_blank" rel="noopener">${p.s.n}</a>. This price has not been independently verified; confirm before visiting.</div>`:'<div class="price">Price: not verified. Check on site.</div>';
+const price=p=>p?`<div class="price"><b>${p.v} MAD</b>. ${p.t}<br>Source: <a href="${p.s.u}" target="_blank" rel="noopener">${p.s.n}</a>. This price has not been independently verified; confirm before visiting.</div>`:'<div class="price">Price: not verified. Check on site.</div>';
 const osm=p=>`<a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(p[2]+', '+p[1]+', Morocco')}" target="_blank" rel="noopener">Find on OpenStreetMap</a>`;
 const card=p=>`<div class="card"><h3>${p[2]}</h3><div>${p[4]}</div>${price(p[5])}<p>${star(p[0])} ${osm(p)}</p></div>`;
 const info=a=>a.map(([t,d])=>`<div class="card"><h3>${t}</h3><div>${d}</div><p>${star(t)}</p></div>`).join('');
