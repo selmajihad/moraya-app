@@ -84,7 +84,7 @@ const osm=p=>`<a href="https://www.openstreetmap.org/search?query=${encodeURICom
 const card=p=>`<div class="card"><h3>${p[2]}</h3><div>${p[4]}</div>${price(p[5])}<p>${star(p[0])} ${osm(p)}</p></div>`;
 const info=a=>a.map(([t,d])=>`<div class="card"><h3>${t}</h3><div>${d}</div><p>${star(t)}</p></div>`).join('');
 const phrase=p=>`<div class="card"><h3 lang="ar" dir="rtl">${p[0]}</h3><div><b>${p[1]}</b>: ${p[lang]}</div><p>${star(p[1])}</p></div>`;
-const cityGrid=()=>`<div class="grid">${CITIES.map(c=>`<a class="city" href="#city-${c}"><div class="art"></div><b>${c}</b><br><small>${GUIDE[c]?'Full guide':'Guide coming'}</small></a>`).join('')}</div>`;
+const cityGrid=()=>'<div class="grid">'+CITIES.map(c=>`<a class="city" href="#city-${c}"><div class="art"><img src="https://loremflickr.com/640/420/${encodeURIComponent(c+',Morocco')}" alt="${c}" style="width:100%;height:100%;object-fit:cover"></div><b>${c}</b></a>`).join('')+'</div>';
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
 
 const VIEWS={
