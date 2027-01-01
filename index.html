@@ -84,7 +84,36 @@ const osm=p=>`<a href="https://www.openstreetmap.org/search?query=${encodeURICom
 const card=p=>`<div class="card"><h3>${p[2]}</h3><div>${p[4]}</div>${price(p[5])}<p>${star(p[0])} ${osm(p)}</p></div>`;
 const info=a=>a.map(([t,d])=>`<div class="card"><h3>${t}</h3><div>${d}</div><p>${star(t)}</p></div>`).join('');
 const phrase=p=>`<div class="card"><h3 lang="ar" dir="rtl">${p[0]}</h3><div><b>${p[1]}</b>: ${p[lang]}</div><p>${star(p[1])}</p></div>`;
-const cityGrid=()=>'<div class="grid">'+CITIES.map(c=>`<a class="city" href="#city-${c}"><div class="art"><img src="https://loremflickr.com/640/420/${encodeURIComponent(c+',Morocco')}" alt="${c}" style="width:100%;height:100%;object-fit:cover"></div><b>${c}</b></a>`).join('')+'</div>';
+const CITY_PHOTOS = {
+  Fes: {
+    file: "Bab_boujloud.jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Bab_boujloud.jpg"
+  },
+  Chefchaouen: {
+    file: "Chefchaouen_(Blue_City).jpg",
+    page: "https://commons.wikimedia.org/wiki/File:Chefchaouen_(Blue_City).jpg"
+  }
+};
+
+const cityGrid = () => '<div class="grid">' +
+  CITIES.map(c => {
+    const p = CITY_PHOTOS[c];
+    const photo = p
+      ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${p.file}?width=800"
+          alt="${c}, Morocco" loading="lazy"
+          style="width:100%;height:100%;object-fit:cover">`
+      : '';
+
+    return `<a class="city" href="#city-${c}">
+      <div class="art">${photo}</div>
+      <b>${c}</b>
+      ${p ? `<small style="display:block;font-size:10px;padding:4px">
+        Photo: Wikimedia Commons ·
+        <a href="${p.page}" target="_blank" rel="noopener"
+        onclick="event.stopPropagation()">Source and licence</a>
+      </small>` : ''}
+    </a>`;
+  }).join('') + '</div>';
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
 
 const VIEWS={
