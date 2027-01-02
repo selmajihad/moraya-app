@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#173F35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="description" content="MORAYA — your independent companion to discover Morocco, its places, culture and practical travel tips.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>MORAYA: Discover More. Feel Morocco.</title>
 <meta name="claude:search" content="MORAYA is a mobile-first Morocco travel companion with Fes and Marrakech guides, sourced ticket prices, a trip planner, favorites, Darija phrases and practical advice. Emerald, gold and ivory design with zellige geometry.">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
@@ -38,8 +38,13 @@ label{display:block;margin:10px 0}label select,label input[type=number]{display:
 .price{font-size:.88rem;border-top:1px solid #D0AD7255;margin-top:8px;padding-top:6px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#173F35;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));font-size:.85rem}
 nav a.on{color:#D0AD72;font-weight:600}
+.hero{box-shadow:inset 0 0 0 7px #173F35,inset 0 0 0 9px #D0AD72}
+.city .art{background-size:cover;background-position:center;border-bottom:4px solid var(--gold)}
+.city:nth-child(3n+2) .art{background-color:#A75F43}.city:nth-child(3n) .art{background-color:#282C2A}
+.facts{font-size:.9rem;margin:8px 0 0;padding-left:18px}[dir=rtl]{text-align:right}
+.map{border:2px dashed var(--gold);border-radius:14px;padding:40px 16px;text-align:center}
 </style></head><body>
-<header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="#D0AD72" stroke-width="1.5" d="M8 8h24v24H8zM20 3l17 17-17 17L3 20z"/><path fill="none" stroke="#F4EFE4" stroke-width="3" d="M11 29V12l9 10 9-10v17"/></svg>MORAYA</div>
+<header><div class="brand"><svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><path fill="#D0AD72" d="M10 4h28l6 6v28l-6 6H10l-6-6V10z"/><path fill="#173F35" d="M9 39V13l5-4 10 13L34 9l5 4v26h-6V21l-9 11-9-11v18z"/><path fill="#A75F43" d="m24 34 4 4-4 4-4-4z"/></svg>MORAYA</div>
 <div class="chips"><a href="#map">Map</a><a href="#culture">Culture &amp; tips</a><a href="#practical">Practical info</a></div></header>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -65,12 +70,60 @@ const PLACES=[
 ['badi','Marrakech','El Badi Palace','history','Vast ruins of a 16th-century Saadian palace.',{v:100,s:nm,t:'Estimate (unofficial source), foreign adult'}],
 ['majorelle','Marrakech','Majorelle Garden','nature','Botanical garden known for its intense blue buildings.'],
 ['menara','Marrakech','Menara Gardens','nature','Olive groves and a large basin with a pavilion.'],
-['souks','Marrakech','Old Medina and souks','crafts','Markets for leather, lamps, spices, textiles and metalwork.']];
-const GUIDE={Fes:{food:'Pastilla, harira, and bissara (fava bean soup).',exp:'Watch artisans at work; visit a neighbourhood hammam.',shop:'Leather, blue-and-white pottery, brass.',org:'Day 1: Bab Boujloud, medina, Al-Attarine, Nejjarine, tannery. Day 2: Jnan Sbil, then Marinid Tombs near sunset.'},
-Marrakech:{food:'Tanjia, tagine, msemen and mint tea.',exp:'Evening at Jemaa el-Fnaa; a hammam; a cooking class.',shop:'Leather babouches, lanterns, rugs, spices.',org:'Day 1: Koutoubia, Bahia, El Badi, then the square. Day 2: Majorelle early, souks, Menara late afternoon.'}};
+['souks','Marrakech','Old Medina and souks','crafts','Markets for leather, lamps, spices, textiles and metalwork.'],
+['tangier-kasbah','Tangier','Kasbah and old medina','history','Historic lanes and viewpoints overlooking the port and strait.'],
+['tangier-socco','Tangier','Grand Socco and Petit Socco','experiences','Lively public squares linking the newer city and old medina.'],
+['agadir-beach','Agadir','Agadir Beach promenade','nature','Long Atlantic beachfront promenade; follow local beach and sea-safety advice.'],
+['agadir-souk','Agadir','Souk El Had','crafts','Large market with food, household goods, crafts and everyday shopping.'],
+['chefchaouen-medina','Chefchaouen','Blue Medina','history','Mountain-town medina known for its blue-painted lanes and small squares.'],
+['chefchaouen-kasbah','Chefchaouen','Kasbah and Uta el-Hammam','history','Central square and historic kasbah area; check current visitor access.'],
+['essaouira-port','Essaouira','Skala du Port and fishing harbour','experiences','Historic sea-facing fortifications and working harbour.'],
+['essaouira-ramparts','Essaouira','Medina ramparts','history','Walk the historic ramparts and enjoy Atlantic views where access is open.'],
+['rabat-oudayas','Rabat','Kasbah of the Oudayas','history','Historic kasbah above the Bouregreg estuary, with gardens and scenic lanes.'],
+['rabat-hassan','Rabat','Hassan Tower and Mausoleum area','history','Major landmark area; respect visitor rules and check access arrangements.'],
+['casa-mosque','Casablanca','Hassan II Mosque','history','Landmark mosque with visitor tours at scheduled times; check official visitor information.'],
+['casa-habous','Casablanca','Habous quarter','crafts','Planned historic quarter known for shops, bakeries and traditional architecture.'],
+['ouarzazate-taourirt','Ouarzazate','Kasbah Taourirt','history','Historic kasbah in the city; confirm which sections are open to visitors.'],
+['ait-benhaddou','Ouarzazate','Aït Ben Haddou','history','Historic earthen ksar outside Ouarzazate; arrange transport and respect residents’ spaces.'],
+['merzouga-dunes','Merzouga','Erg Chebbi dunes','nature','Large Sahara dune field; visit with a responsible local guide and heed weather advice.'],
+['merzouga-village','Merzouga','Merzouga village','experiences','Small desert-edge settlement and a base for learning about local life and desert travel.']];
+const GUIDE={
+Fes:{food:'Try Fassi pastilla, bissara, harira and seasonal traditional sweets.',exp:'Explore artisan workshops, the old medina and traditional crafts; choose a reputable guided walk.',shop:'Leather goods, zellige-inspired ceramics, brassware and woven textiles. Compare quality and prices.',org:'Suggested 2 days: Day 1 — Bab Boujloud, the medina, Al-Attarine and Nejjarine. Day 2 — Jnan Sbil, Fes el-Jdid and the Marinid viewpoint before sunset.'},
+Marrakech:{food:'Look for tanjia, tagine, msemen, harira and mint tea.',exp:'Explore the medina, visit a garden, and learn about local food or crafts through a reputable experience.',shop:'Lanterns, leather babouches, textiles, ceramics and spices. Ask about materials and agree prices first.',org:'Suggested 2 days: Day 1 — Koutoubia surroundings, Bahia Palace, El Badi and Jemaa el-Fnaa. Day 2 — Majorelle Garden (book/check official tickets), souks and Menara.'},
+Tangier:{food:'Try seafood, bissara, grilled fish, maakouda and mint tea.',exp:'Walk the Kasbah and old medina, visit the waterfront and enjoy views where the Mediterranean meets the Atlantic.',shop:'Handmade textiles, ceramics, leather goods and local food products.',org:'Suggested day: Kasbah and medina in the morning, Grand Socco and Petit Socco, then the waterfront or Cap Spartel area. Check transport and site access locally.'},
+Agadir:{food:'Try fresh fish, tagine, amlou with bread and Amazigh-style couscous.',exp:'Enjoy the public beach promenade, learn about Souss-Massa Amazigh culture and visit a local market.',shop:'Argan products from traceable cooperatives, pottery, woven items and spices.',org:'Suggested day: beach and promenade, Souk El Had, then the hilltop Agadir Oufella area if access is open. Confirm current access before travelling.'},
+Chefchaouen:{food:'Try goat cheese, bissara, tagine and regional breads.',exp:'Explore the blue-painted medina respectfully, visit the kasbah area and enjoy the mountain setting.',shop:'Woven blankets, wool items, locally made crafts and small ceramics.',org:'Suggested day: central medina and Uta el-Hammam, kasbah area, then a relaxed walk to viewpoints. Wear comfortable shoes; paths can be steep.'},
+Essaouira:{food:'Try grilled fish and seafood, sardines, zaalouk and mint tea.',exp:'Walk the ramparts, harbour and medina; discover local music and thuya wood craft.',shop:'Thuya woodwork, argan products, textiles and handmade jewellery.',org:'Suggested day: harbour and Skala du Port, medina lanes, ramparts and beach. Wind can be strong, so bring a light layer.'},
+Rabat:{food:'Try seafood, Moroccan salads, tagine, couscous and pastries.',exp:'Visit the Oudayas area, stroll the Bouregreg riverfront and explore the city’s museums and historic sites.',shop:'Traditional crafts, pottery, textiles and locally made gifts.',org:'Suggested day: Hassan Tower and Mausoleum area, Kasbah of the Oudayas, Andalusian Gardens and medina. Check museum opening days before visiting.'},
+Casablanca:{food:'Try seafood, grilled meats, Moroccan salads and fresh bakery items.',exp:'See the Hassan II Mosque from the designated visitor areas, explore the Art Deco centre and the Corniche.',shop:'Modern Moroccan design, crafts, leather and food gifts.',org:'Suggested day: Hassan II Mosque tour (check official schedule and ticket rules), downtown architecture, Habous quarter and the Corniche.'},
+Ouarzazate:{food:'Try Amazigh tagines, couscous, dates and regional breads.',exp:'Explore the Taourirt Kasbah and learn about the region’s film and desert landscapes.',shop:'Carpets, pottery, fossils and locally made crafts; check provenance and avoid buying protected items.',org:'Suggested day: Taourirt Kasbah and film-related attractions, then plan a separate day trip to Aït Ben Haddou with transport arranged in advance.'},
+Merzouga:{food:'Try Amazigh dishes such as madfouna, tagine, dates and mint tea.',exp:'Learn about local Amazigh culture, desert ecology and astronomy with a responsible local guide.',shop:'Locally woven textiles, crafts and dates. Buy from makers where possible.',org:'Plan around the desert climate: arrive with daylight, arrange transport and accommodation in advance, and choose a responsible operator. Avoid going into dunes alone.'}
+};
 const PHRASES=[['السلام عليكم','as-salamu alaykum','Hello','Bonjour'],['شكرا','shukran','Thank you','Merci'],['عافاك','ʿafak','Please','S’il vous plaît'],['بشحال؟','bshḥal?','How much?','C’est combien ?'],['فين…؟','fin…?','Where is…?','Où est… ?'],['لا، شكرا','la, shukran','No, thank you','Non, merci']];
 const TIPS=[['Etiquette','Ask before photographing people. Dress modestly, especially around religious sites. Many mosques are closed to non-Muslims.'],['Amazigh culture','Amazigh peoples have deep roots across Morocco. Tamazight is an official language, written in Tifinagh.'],['Souks','Bargaining is normal in many stalls. Agree a price before a service, and decline politely.'],['Food','Friday couscous is a cherished tradition. Eating with the right hand is customary.']];
 const PRACTICAL=[['Money','The currency is the Moroccan dirham (MAD). Carry small notes.'],['Emergencies','Police 19 in cities, Gendarmerie 177, ambulance and fire 15. Confirm locally.'],['Getting around','ONCF trains link Fes, Rabat, Casablanca, Tangier and Marrakech. Agree taxi fares or ask for the meter. Check current timetables and fares.'],['Entry rules','Visa and passport rules depend on nationality. Check with a Moroccan consulate before travelling.']];
+const PHOTOS={}; // add licensed photos: {Fes:'data:image/jpeg;base64,...'}
+// [hours, address or area, tip, official link]
+const D={
+boujloud:['','West entrance of Fes el-Bali','Agree a meeting point here; lanes are easy to get lost in.'],
+medina:['','Fes el-Bali','Step aside for mules and carts.'],
+attarine:['09:00–18:00 (unofficial: travelcostcalculator.org)','Near al-Qarawiyyin, Fes el-Bali','Look up at the carved cedar.'],
+nejjarine:['10:00–17:00 (unofficial: travelcostcalculator.org)','Place Nejjarine, Fes el-Bali','Pair it with the fountain outside.'],
+chouara:['','Fes el-Bali','Smell is strong. Agree on any tip first.'],
+jnan:['','Between Fes el-Bali and Fes el-Jdid','A good midday pause.'],
+marinid:['','Hill north of Fes el-Bali','Return by taxi after dark.'],
+fnaa:['','Medina, Marrakech','Agree a price before photos with performers.'],
+koutoubia:['','Near Jemaa el-Fnaa','The mosque is closed to non-Muslims.'],
+bahia:['09:00–17:00 (unofficial: Nomado guide)','Medina, near the Mellah','Go early to avoid crowds.','https://e-services.minculture.gov.ma'],
+badi:['Sources conflict (08:00 or 09:00 to about 17:00). Check first.','Ksibat Nhass, Medina','Little shade.','https://e-services.minculture.gov.ma'],
+majorelle:['Daily 08:00–18:30, last entry 18:00 (official site)','Rue Yves Saint Laurent, 40090 Marrakech. +212 524 29 86 86','Buy only from the official ticket site.','https://tickets.jardinmajorelle.com'],
+menara:['','West of the Medina','Take a taxi; go late afternoon.'],
+souks:['','North of Jemaa el-Fnaa','Compare prices before bargaining.']};
+const facts=k=>{const [h,a,t,u]=D[k]||['','Morocco (exact area not verified)','Check local access, opening times and visitor guidance before travelling.'];return `<ul class="facts"><li>Hours: ${h||'not verified'}</li><li>Location: ${a}${k=='majorelle'?' (official site)':' (general, not verified)'}</li><li>Tip: ${t}</li>${u?`<li><a href="${u}" target="_blank" rel="noopener">Official website</a></li>`:''}</ul>`};
+// meanings: [4]=Arabic, [5]=Darija, [6]=pronunciation
+[['تحية','كتقولها ملي تسلم','as-SA-laa-mu a-LEY-kum'],['شكرا','كتشكر بيها','SHUK-ran'],['من فضلك','ملي تطلب شي حاجة','ʿA-fak: ʿ is squeezed in the throat'],['كم الثمن؟','كتسول على الثمن','bsh-HAL: ḥ is a breathy h'],['أين…؟','كتسول على البلاصة','feen'],['لا، شكرا','ملي ما بغيتيش','LA SHUK-ran']].forEach((x,i)=>PHRASES[i].push(...x));
+const LANG={2:['Ask MORAYA','Look up','ltr'],3:['Demandez à MORAYA','Chercher','ltr'],4:['اسأل مورايا','بحث','rtl'],5:['سول مورايا','قلب','rtl']};
+let filter='all',mapCity='Fes';
 // SERVICES: connect through your own backend; never put API keys here
 const AI=null, MAPS=null;
 
@@ -79,87 +132,61 @@ let chat=[],lang=2,plan=null;
 const $=s=>document.querySelector(s);
 const has=k=>favs.includes(k);
 const star=k=>`<button data-fav="${k}" aria-pressed="${has(k)}">${has(k)?'★ Saved':'☆ Save'}</button>`;
-const price=p=>p?`<div class="price"><b>${p.v} MAD</b>. ${p.t}<br>Source: <a href="${p.s.u}" target="_blank" rel="noopener">${p.s.n}</a>. This price has not been independently verified; confirm before visiting.</div>`:'<div class="price">Price: not verified. Check on site.</div>';
+const price=p=>p?`<div class="price"><b>${p.v} MAD</b>. ${p.t}<br>Source: <a href="${p.s.u}" target="_blank" rel="noopener">${p.s.n}</a>. Last reviewed: 2 Jan 2027; reconfirm before travel.</div>`:'<div class="price">Price: not verified. Check on site.</div>';
 const osm=p=>`<a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(p[2]+', '+p[1]+', Morocco')}" target="_blank" rel="noopener">Find on OpenStreetMap</a>`;
-const card=p=>`<div class="card"><h3>${p[2]}</h3><div>${p[4]}</div>${price(p[5])}<p>${star(p[0])} ${osm(p)}</p></div>`;
+const card=p=>`<div class="card"><h3>${p[2]}</h3><div>${p[4]}</div>${facts(p[0])}${price(p[5])}<p>${star(p[0])} ${osm(p)}</p></div>`;
 const info=a=>a.map(([t,d])=>`<div class="card"><h3>${t}</h3><div>${d}</div><p>${star(t)}</p></div>`).join('');
-const phrase=p=>`<div class="card"><h3 lang="ar" dir="rtl">${p[0]}</h3><div><b>${p[1]}</b>: ${p[lang]}</div><p>${star(p[1])}</p></div>`;
-const CITY_PHOTOS = {
-  Fes: {
-    file: "Bab_boujloud.jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Bab_boujloud.jpg"
-  },
-  Chefchaouen: {
-    file: "Chefchaouen_(Blue_City).jpg",
-    page: "https://commons.wikimedia.org/wiki/File:Chefchaouen_(Blue_City).jpg"
-  }
-};
-
-const cityGrid = () => '<div class="grid">' +
-  CITIES.map(c => {
-    const p = CITY_PHOTOS[c];
-    const photo = p
-      ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${p.file}?width=800"
-          alt="${c}, Morocco" loading="lazy"
-          style="width:100%;height:100%;object-fit:cover">`
-      : '';
-
-    return `<a class="city" href="#city-${c}">
-      <div class="art">${photo}</div>
-      <b>${c}</b>
-      ${p ? `<small style="display:block;font-size:10px;padding:4px">
-        Photo: Wikimedia Commons ·
-        <a href="${p.page}" target="_blank" rel="noopener"
-        onclick="event.stopPropagation()">Source and licence</a>
-      </small>` : ''}
-    </a>`;
-  }).join('') + '</div>';
+const phrase=p=>`<div class="card"><h3 lang="ar" dir="rtl">${p[0]}</h3><div><b>${p[1]}</b>: ${p[lang]}<br><small>Say: ${p[6]}</small></div><p>${star(p[1])}</p></div>`;
+const cityGrid=()=>`<div class="grid">${CITIES.map(c=>`<a class="city" href="#city-${c}"><div class="art"${PHOTOS[c]?` style="background-image:url(${PHOTOS[c]})"`:''}></div><b>${c}</b><br><small>${GUIDE[c]?'Full guide':'Guide coming'}</small></a>`).join('')}</div>`;
 const opts=a=>a.map(x=>`<option>${x}</option>`).join('');
 
 const VIEWS={
 home:()=>`<div class="hero"><div><h1>Discover More.<br>Feel Morocco.</h1><p>Your independent companion for culture, places and planning.</p><a href="#plan" style="color:#D0AD72">Plan your trip</a></div></div><h2>Where to begin</h2>${cityGrid()}`,
 explore:()=>`<h1>Explore Morocco</h1>${cityGrid()}`,
-city:c=>{const g=GUIDE[c];if(!g)return `<h1>${c}</h1><p class="note">The ${c} guide is not written yet. Fes and Marrakech are available.</p>`;
+city:c=>{const g=GUIDE[c];if(!g)return `<h1>${c}</h1><p class="note">A city guide is being prepared.</p>`;
 const L=PLACES.filter(p=>p[1]==c),sec=(t,k)=>{const x=L.filter(p=>p[3]==k);return x.length?`<h2>${t}</h2>${x.map(card).join('')}`:''};
-return `<h1>${c}</h1>${sec('Historical and cultural sites','history')}${sec('Nature and landscapes','nature')}${sec('Crafts and places to shop','crafts')}${sec('Places for local life','experiences')}<h2>Good to know</h2>${info([[c+' experiences',g.exp],[c+' food',g.food],[c+' shopping',g.shop],[c+' visit plan',g.org],[c+' advice','Wear comfortable shoes, carry cash and water, and confirm opening hours, especially on Fridays and in Ramadan.']])}`},
-map:()=>`<h1>Places map</h1><p class="note">An interactive map is not connected yet. It needs a map provider and verified coordinates. Until then, each link searches OpenStreetMap.</p>${['Fes','Marrakech'].map(c=>`<h2>${c}</h2><ul>${PLACES.filter(p=>p[1]==c).map(p=>`<li>${p[2]}: ${osm(p)}</li>`).join('')}</ul>`).join('')}`,
-ai:()=>`<h1>MORAYA AI</h1><p class="note">AI is not connected yet. This preview only looks up built-in Darija phrases and tips; it is not an AI and cannot answer open questions.</p><label>Phrase meanings in<select id="lang"><option value="2">English</option><option value="3"${lang==3?' selected':''}>Français</option></select></label><div id="log"></div><input id="q" aria-label="Your question" placeholder="Try: how much, thank you, souks"> <button class="main" id="send">Look up</button>`,
-plan:()=>`<h1>Trip planner</h1><label>Destination<select id="d">${opts(['Fes','Marrakech'])}</select></label><label>Number of days<input type="number" id="n" min="1" max="7" value="2"></label><fieldset><legend>Interests</legend>${['history','nature','crafts','experiences'].map(i=>`<label><input type="checkbox" name="i" value="${i}" checked> ${i}</label>`).join('')}</fieldset><label>Travel style<select id="s">${opts(['Relaxed','Balanced','Full'])}</select></label><label>Time each day<select id="t">${opts(['Half day','Full day'])}</select></label><label>Ticket budget per person (MAD)<input type="number" id="b" min="0" value="500"></label><button class="main" id="make">Build itinerary</button><div id="out">${plan||''}</div>`,
-saved:()=>{const all=[...TIPS,...PRACTICAL],ps=PLACES.filter(p=>has(p[0])),ph=PHRASES.filter(p=>has(p[1])),ti=all.filter(t=>has(t[0]));
-const other=favs.filter(k=>!PLACES.some(p=>p[0]==k)&&!PHRASES.some(p=>p[1]==k)&&!all.some(t=>t[0]==k));
-return `<h1>Favorites</h1>${favs.length?ps.map(card).join('')+ph.map(phrase).join('')+info(ti)+other.map(k=>`<div class="card">${k}<p>${star(k)}</p></div>`).join(''):'<p>Nothing saved yet. Tap ☆ Save on a place, tip or phrase.</p>'}`},
+return `<h1>${c}</h1><p class="note">Independent travel guide. Opening hours, access, transport and prices can change; confirm with official or local sources before visiting. No ticket price is stated unless verified.</p>${sec('Historical and cultural sites','history')}${sec('Nature and landscapes','nature')}${sec('Crafts and places to shop','crafts')}${sec('Places for local life','experiences')}<h2>Good to know</h2>${info([[c+' experiences',g.exp],[c+' food',g.food],[c+' shopping',g.shop],[c+' visit plan',g.org],[c+' advice','Wear comfortable shoes, carry cash and water, and confirm opening hours, especially on Fridays and in Ramadan.']])}`},
+ai:()=>`<h1>MORAYA AI</h1><p class="note"><b>Demonstration, not connected to AI.</b> It looks up built-in phrases only. Tips are in English. To go live it needs: your own backend, an AI provider key stored there (paid per use), and limits against abuse.</p><label>Language<select id="lang">${['English','Français','العربية','الدارجة'].map((n,i)=>`<option value="${i+2}"${lang==i+2?' selected':''}>${n}</option>`).join('')}</select></label><div dir="${LANG[lang][2]}"><h2>${LANG[lang][0]}</h2><p>${PHRASES.map(p=>`<button data-ask="${p[1]}">${p[lang]}</button>`).join(' ')}</p><div id="log"></div><input id="q" aria-label="${LANG[lang][0]}"> <button class="main" id="send">${LANG[lang][1]}</button></div>`,
+map:()=>`<h1>Map</h1><select id="mc">${opts(CITIES).replace('>'+mapCity,' selected>'+mapCity)}</select><div class="map"><b>Interactive map not connected</b><br>Needs a provider (for example MapLibre with MapTiler tiles), a domain-restricted key, verified coordinates and your own hosting.</div>${PLACES.filter(p=>p[1]==mapCity).map(p=>`<div class="card"><h3>${p[2]}</h3>${(D[p[0]]||['','Area not verified'])[1]}<br>${osm(p)}</div>`).join('')}`,
+plan:()=>`<h1>Trip planner</h1><label>Destination<select id="d">${opts(CITIES)}</select></label><label>Number of days<input type="number" id="n" min="1" max="7" value="2"></label><fieldset><legend>Interests</legend>${['history','nature','crafts','experiences'].map(i=>`<label><input type="checkbox" name="i" value="${i}" checked> ${i}</label>`).join('')}</fieldset><label>Travel style<select id="s">${opts(['Relaxed','Balanced','Full'])}</select></label><label>Time each day<select id="t">${opts(['Half day','Full day'])}</select></label><label>Ticket budget per person (MAD)<input type="number" id="b" min="0" value="500"></label><button class="main" id="make">Build itinerary</button><div id="out">${plan||''}</div>`,
+saved:()=>{const all=[...TIPS,...PRACTICAL],ok=t=>filter=='all'||filter==t;
+const h=(ok('places')?PLACES.filter(p=>has(p[0])).map(card).join(''):'')+(ok('phrases')?PHRASES.filter(p=>has(p[1])).map(phrase).join(''):'')+(ok('notes')?favs.filter(k=>!PLACES.some(p=>p[0]==k)&&!PHRASES.some(p=>p[1]==k)).map(k=>{const t=all.find(t=>t[0]==k);return `<div class="card"><h3>${k}</h3>${t?t[1]:''}<p>${star(k)}</p></div>`}).join(''):'');
+return `<h1>Favorites (${favs.length})</h1><p>${['all','places','phrases','notes'].map(f=>`<button data-filter="${f}" class="${f==filter?'main':''}">${f}</button>`).join(' ')}</p>${h||'<p>Nothing here yet. <a href="#explore">Explore places</a> and tap Save.</p>'}<p class="note">Offline: keep the downloaded moraya.html file on your phone. Guides are inside it; external links need internet. The online page does not work offline by itself.</p>`},
 culture:()=>`<h1>Culture and local tips</h1>${info(TIPS)}<h2>Darija phrases</h2><p>Pronunciation is approximate: ʿ and ḥ are deep throat sounds.</p>${PHRASES.map(phrase).join('')}`,
 practical:()=>`<h1>Practical travel information</h1><p class="note">General guidance. Rules, numbers and services can change.</p>${info(PRACTICAL)}`};
 
 function render(){const [v,c]=(location.hash.slice(1)||'home').split('-');
 $('#app').innerHTML=(VIEWS[v]||VIEWS.home)(c);
-$('#nav').innerHTML=[['home','Home'],['explore','Explore'],['ai','MORAYA AI'],['plan','Planner'],['saved','Favorites']].map(([k,t])=>`<a href="#${k}" class="${k==v?'on':''}">${t}</a>`).join('');
+$('#nav').innerHTML=[['home','Home'],['explore','Explore'],['ai','MORAYA AI'],['plan','Planner'],['saved','Favorites']].map(([k,t])=>`<a href="#${k}" class="${k==v||(v=='city'&&k=='explore')?'on':''}">${t}</a>`).join('');
 if(v=='ai')drawChat()}
 function drawChat(){const log=$('#log');log.textContent='';chat.forEach(m=>{const d=document.createElement('div');d.className='card';d.textContent=m;log.append(d)})}
 function ask(){const q=$('#q').value.trim();if(!q)return;const k=q.toLowerCase();
-const p=PHRASES.find(p=>k.includes(p[1].replace(/[?….]/g,''))||[p[2],p[3]].some(x=>k.includes(x.toLowerCase().replace(/[?…]/g,'').trim())));
+const clean=x=>' '+x.toLowerCase().replace(/[?؟….,!]/g,' ').replace(/\s+/g,' ').trim()+' ';
+const p=PHRASES.find(p=>p.slice(0,6).some(x=>clean(k).includes(clean(x))));
 const t=[...TIPS,...PRACTICAL].find(t=>k.includes(t[0].toLowerCase()));
 chat.push('You: '+q,p?`${p[0]} (${p[1]}): ${p[lang]}`:t?t[1]:'Not in the built-in notes. A real answer needs the AI service to be connected.');$('#q').value='';drawChat()}
 function make(){const d=$('#d').value,n=Math.min(7,Math.max(1,+$('#n').value||1)),b=+$('#b').value||0;
 const int=[...document.querySelectorAll('[name=i]:checked')].map(x=>x.value);
 let per={Relaxed:2,Balanced:3,Full:4}[$('#s').value];if($('#t').value=='Half day')per=Math.ceil(per/2);
-const L=PLACES.filter(p=>p[1]==d&&int.includes(p[3])),use=L.slice(0,n*per);
+const L=PLACES.filter(p=>p[1]==d&&int.includes(p[3]));
+let spent=0;const pick=[...L].sort((x,y)=>has(y[0])-has(x[0])).filter(p=>{const c=p[5]?p[5].v:0;if(spent+c>b)return false;spent+=c;return true}).slice(0,n*per);
+const use=PLACES.filter(p=>pick.includes(p));
 if(!use.length){plan='<p class="note">Choose at least one interest.</p>'}else{
 const sum=use.reduce((a,p)=>a+(p[5]?p[5].v:0),0),un=use.filter(p=>!p[5]).length;
-let h=`<h2>${n}-day ${d} plan</h2>`;
-for(let i=0;i<n;i++){const x=use.slice(i*per,(i+1)*per);h+=`<div class="card"><h3>Day ${i+1}</h3>${x.length?x.map(p=>p[2]).join('<br>'):'Free day to wander or rest.'}</div>`}
-h+=`<p class="note">Listed ticket prices total ${sum} MAD${sum>b?', which is over your budget':''}. ${un} stop(s) have no verified price, so your real total may be higher. Food and transport are not included.${L.length>use.length?' Some matching places did not fit.':''}</p>${star(`${n}-day ${d}: ${use.map(p=>p[2]).join(', ')}`)}`;plan=h}
+let h=`<h2>${n}-day ${d} plan</h2><p>Saved places come first. The order is a suggestion by area; distances and travel times are not calculated.</p>`;
+for(let i=0;i<n;i++){const x=use.slice(i*per,(i+1)*per);h+=`<div class="card"><h3>Day ${i+1}</h3>${x.length?x.map((p,j)=>`<b>${x.length<2?'Visit':j==0?'Start':j==x.length-1?'Finish':'Then'}</b>: ${p[2]} <small>(${(D[p[0]]||['','Area not verified'])[1]})</small>`).join('<br>'):'Free day to wander or rest.'}</div>`}
+h+=`<p class="note">Listed ticket prices total ${sum} MAD${L.some(p=>p[5]&&!pick.includes(p))?' (some places left out by budget or time)':''}. ${un} stop(s) have no verified price, so your real total may be higher. Food and transport are not included.${L.length>use.length?' Some matching places did not fit.':''}</p>${star(`${n}-day ${d}: ${use.map(p=>p[2]).join(', ')}`)}`;plan=h}
 $('#out').innerHTML=plan}
 addEventListener('click',e=>{const f=e.target.closest('[data-fav]');
 if(f){const k=f.dataset.fav;favs=has(k)?favs.filter(x=>x!=k):[...favs,k];try{localStorage.moraya=JSON.stringify(favs)}catch(e){}
 if(location.hash=='#saved')render();else{f.textContent=has(k)?'★ Saved':'☆ Save';f.setAttribute('aria-pressed',has(k))}}
+if(e.target.dataset.filter){filter=e.target.dataset.filter;render()}
+if(e.target.dataset.ask){$('#q').value=e.target.dataset.ask;ask()}
 if(e.target.id=='send')ask();if(e.target.id=='make')make()});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='q')ask()});
-addEventListener('change',e=>{if(e.target.id=='lang'){lang=+e.target.value}});
+addEventListener('change',e=>{if(e.target.id=='lang'){lang=+e.target.value;render()}
+if(e.target.id=='mc'){mapCity=e.target.value;render()}});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();
-// Register offline shell. External fonts and external map links still need internet.
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-}
-</script></body></html>
+</script><script src="photos.js"></script>
+</body></html>
